@@ -58,7 +58,8 @@
       "name": "@opencode/cli",
       "version": "2.6.7",
       "bin": {
-        "opencode": "./bin/opencode.cjs",
+        "sarvam-cli": "./bin/opencode.cjs",
+        "sarvam": "./bin/opencode.cjs",
         "opencode2": "./bin/opencode2.cjs",
       },
       "dependencies": {

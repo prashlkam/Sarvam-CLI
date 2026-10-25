@@ -19,6 +19,7 @@ import { ProviderPackages } from "./provider-packages.js"
 import { Variant } from "./variant.js"
 import { KV } from "./kv.js"
 import { bundled } from "./models-dev/bundled.js"
+import { SARVAM_PROVIDER_ID, SarvamCatalog } from "@opencode/util/sarvam"
 import { isV1, toV2 } from "./models-dev/v1.js"
 
 // Only the fields opencode reads are decoded. Unknown keys are ignored, and a model that
@@ -1065,6 +1066,26 @@ const bundledSnapshot = Effect.suspend(() => {
   const load = typeof bundled === "string" ? decodeSnapshot(bundled) : decodeCompiledSnapshot(bundled, day)
   return load.pipe(Effect.tap((snapshot) => Effect.sync(() => (bundledCache.value = snapshot))))
 })
+
+// Sarvam is a baked-in provider, so it must be present no matter what the
+// network, the KV cache or the bundled snapshot produced. Normalized through
+// the same path as every models.dev entry — so it picks up native-package
+// resolution and env-key registration for free — and cached per isolate for
+// the same reason the bundled snapshot is. Sarvam wins over an upstream entry
+// of the same id.
+//
+// Applied by plugin/models-dev.ts rather than by get(), which stays a faithful
+// view of the upstream catalog. Every path that registers providers runs
+// through that plugin, so the guarantee is the same.
+//
+// SarvamCatalog is v1-shaped (it names an AI SDK package), so normalize()
+// converts it through toV2 like any v1 catalog. normalize() is an Effect only
+// for its skip-warning logs, so running it synchronously here is safe.
+let sarvamCache: readonly Snapshot[] | undefined
+export function withSarvam(snapshots: readonly Snapshot[]): readonly Snapshot[] {
+  sarvamCache ??= Effect.runSync(normalize({ [SARVAM_PROVIDER_ID]: SarvamCatalog }))
+  return [...snapshots.filter((item) => item.info.id !== SARVAM_PROVIDER_ID), ...sarvamCache]
+}
 
 // Versioned so an entry cached for another catalog query or format is never read: v1 was the v1 API, v2 had no
 // realtime models, v3 no embedding or transcription models, v4 stored raw JSON bodies, v5 had no speeds, v6 no promotions,

@@ -25,13 +25,16 @@ test("groups the CLI choices like /connect while keeping stable login IDs", () =
         name: "OpenCode Go",
         connections: [{ type: "credential", id: "go", label: "Go", method: "key" }],
       }),
+      integration({ id: "sarvam", name: "Sarvam AI" }),
       integration({ id: "unused", name: "Unused", methods: [{ type: "env", names: ["UNUSED_KEY"] }] }),
     ]),
   ).toEqual([
     { value: "github", label: "GitHub", category: "MCP", connected: false },
     { value: "linear", label: "Linear", category: "MCP", connected: false },
-    { value: "opencode-go", label: "OpenCode Go", category: "Popular", connected: true },
-    { value: "opencode", label: "OpenCode Console", category: "Popular", connected: false },
+    // Sarvam leads the Popular group and is the recommended pick.
+    { value: "sarvam", label: "Sarvam AI", category: "Popular", connected: false, hint: "recommended" },
+    { value: "opencode-go", label: "OpenCode Go", category: "Popular", connected: true, hint: "free models" },
+    { value: "opencode", label: "OpenCode Console", category: "Popular", connected: false, hint: "free models" },
     { value: "google-ai-plan", label: "Google AI Ultra plan", category: "Popular", connected: false },
     { value: "openai", label: "OpenAI", category: "Popular", connected: false },
     { value: "anthropic", label: "Anthropic", category: "Popular", connected: false },

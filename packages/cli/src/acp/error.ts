@@ -130,7 +130,7 @@ export function toRequestError(error: Error): RequestError {
       return RequestError.internalError(data, error.safeMessage)
     }
     case "ACPServerUnavailableError":
-      return RequestError.internalError({ errorName: "ServerUnavailable" }, "OpenCode server is unavailable")
+      return RequestError.internalError({ errorName: "ServerUnavailable" }, "Sarvam CLI server is unavailable")
   }
   const exhaustive: never = error
   return exhaustive

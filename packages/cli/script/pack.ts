@@ -24,9 +24,9 @@ if (!nodeOnly) {
   await packDistribution({
     root,
     name: pkg.name,
-    command: "opencode",
+    command: "sarvam-cli",
     legacyCommand: "opencode2",
-    binary: "opencode",
+    binary: "sarvam-cli",
     packagePrefix: "@opencode/cli-",
     archive: (target) => target.startsWith("linux-"),
   })
