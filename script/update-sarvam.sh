@@ -302,6 +302,13 @@ fi
 # build a fresh binary
 # ---------------------------------------------------------------------------
 BUILD_ARGS="${SARVAM_BUILD_ARGS:-$DEFAULT_BUILD_ARGS}"
+# Since opencode 2.6 the embedded web UI is a separate Rust/Wasm build
+# (packages/desktop/scripts/web.ps1), and build.ts fails without its output.
+if ! $fast && [ -z "${SARVAM_BUILD_ARGS:-}" ] && [ -z "${OPENCODE_WEB_DIR:-}" ] && [ ! -d packages/desktop/target/web ]; then
+  warn "No web UI bundle at packages/desktop/target/web; building without the web UI.
+    To include it: (cd packages/desktop && pwsh scripts/web.ps1 -NoServe), then re-run with --force."
+  fast=true
+fi
 $fast && BUILD_ARGS="$BUILD_ARGS --skip-web-ui"
 
 info "Installing workspace dependencies (bun install)…"

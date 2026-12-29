@@ -55,8 +55,27 @@ jobs:
             echo "Release ${GITHUB_REF_NAME} already exists; assets will be uploaded to it."
           fi
 
+      # build.ts embeds this bundle in every binary. Steps mirror upstream's build-web job.
+      - name: Install web UI toolchain
+        working-directory: packages/desktop
+        run: |
+          rustup toolchain install
+          rustup target add wasm32-unknown-unknown
+          version="$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')"
+          cargo install wasm-bindgen-cli --version "$version" --locked --force
+
+      - name: Build web UI
+        working-directory: packages/desktop
+        shell: pwsh
+        env:
+          CARGO_INCREMENTAL: "0"
+          OPENCODE_VERSION: ${{ steps.version.outputs.value }}
+          OPENCODE_CHANNEL: latest
+        run: scripts/web.ps1 -NoServe -Out "$env:RUNNER_TEMP/web"
+
       - name: Build all-platform binaries
         env:
+          OPENCODE_WEB_DIR: ${{ runner.temp }}/web
           OPENCODE_VERSION: ${{ steps.version.outputs.value }}
           OPENCODE_CHANNEL: latest
         run: bun run --cwd packages/cli script/build.ts
