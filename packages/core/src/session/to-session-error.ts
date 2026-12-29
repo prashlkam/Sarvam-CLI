@@ -41,7 +41,7 @@ const BUDGET_LIMIT_MESSAGE = "Workspace usage limit reached. Model use is paused
 const MODEL_BUDGET_LIMIT_MESSAGE = "You've reached the spend limit for this model. Switch models to keep going."
 const CERTIFICATE_HINT =
   "\n\nIf this certificate is trusted elsewhere, the OpenCode background service may have started before it changed. " +
-  "Set the CA with `opencode service set env NODE_EXTRA_CA_CERTS <pem>`, then run `opencode service restart`."
+  "Set the CA with `sarvam-cli service set env NODE_EXTRA_CA_CERTS <pem>`, then run `sarvam-cli service restart`."
 
 // Keep the typed cause available to the runner while showing the note before the resolved failure.
 export class ToolFailureWithNote extends ToolFailure {

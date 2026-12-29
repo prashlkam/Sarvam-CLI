@@ -138,6 +138,7 @@ const THREE_PAIR = new Set([
   "podman container",
   "podman image",
   "pulumi stack",
+  "sarvam-cli api",
   "terraform workspace",
   "vault auth",
   "vault kv",
